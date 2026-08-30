@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Prank SMS</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+      color: #f8fafc;
+    }
+    .subtitle {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 18px;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #f1f5f9;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus {
+      border-color: #3b82f6;
+    }
+    textarea {
+      height: 110px;
+      resize: vertical;
+    }
+    button {
+      width: 100%;
+      padding: 16px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:active {
+      background: #2563eb;
+    }
+    .warning {
+      margin-top: 22px;
+      padding: 14px;
+      background: #451a03;
+      border: 1px solid #92400e;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      color: #fbbf24;
+      line-height: 1.4;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: -12px;
+      margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Prank SMS</h1>
+    <p class="subtitle">
+      Opens your phone’s Messages app with the number and text already filled in.
+      You still need to press <strong>Send</strong>.
+    </p>
+
+    <!-- Contact Name (second option) -->
+    <label for="name">Contact Name (optional)</label>
+    <input type="text" id="name" placeholder="e.g. John, Sarah, Mike...">
+    <p class="hint">This is just a note for you. It does not look up real contacts.</p>
+
+    <!-- Phone Number (required) -->
+    <label for="number">Phone Number (required)</label>
+    <input type="tel" id="number" placeholder="+1234567890" inputmode="tel" autocomplete="tel">
+
+    <label for="message">Message</label>
+    <textarea id="message" placeholder="Hey, your car is being towed..."></textarea>
+
+    <button onclick="sendPrank()">Open Messages App</button>
+
+    <div class="warning">
+      Only send to friends who have agreed to receive prank texts.
+      Unsolicited messages can be treated as harassment.
+    </div>
+  </div>
+
+  <script>
+    function sendPrank() {
+      const name = document.getElementById('name').value.trim();
+      const numberInput = document.getElementById('number');
+      const messageInput = document.getElementById('message');
+
+      let number = numberInput.value.trim().replace(/\s+/g, '');
+      const message = messageInput.value.trim();
+
+      if (!number) {
+        alert('Please enter a phone number.');
+        return;
+      }
+      if (!message) {
+        alert('Please enter a message.');
+        return;
+      }
+
+      // Clean the number (keep only + and digits)
+      number = number.replace(/[^\d+]/g, '');
+
+      // Optional: show the name in a confirmation
+      const confirmText = name 
+        ? `Send to \( {name} ( \){number})?` 
+        : `Send to ${number}?`;
+
+      if (!confirm(confirmText)) {
+        return;
+      }
+
+      // Create the sms: link
+      const uri = `sms:\( {number}?body= \){encodeURIComponent(message)}`;
+
+      // Open the native Messages app
+      window.location.href = uri;
+    }
+  </script>
+</body>
+</html>
