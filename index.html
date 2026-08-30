@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       background: #0f172a;
       color: #e2e8f0;
       min-height: 100vh;
@@ -22,34 +22,20 @@
       background: #1e293b;
       border-radius: 16px;
       padding: 28px 24px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     }
-    h1 { font-size: 1.6rem; margin-bottom: 6px; color: #f8fafc; }
-    .subtitle {
-      font-size: 0.9rem;
-      color: #94a3b8;
-      margin-bottom: 24px;
-      line-height: 1.4;
-    }
-    label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 500;
-      margin-bottom: 6px;
-      color: #cbd5e1;
-    }
+    h1 { font-size: 1.5rem; margin-bottom: 8px; }
+    .subtitle { font-size: 0.9rem; color: #94a3b8; margin-bottom: 24px; line-height: 1.4; }
+    label { display: block; font-size: 0.9rem; margin-bottom: 6px; color: #cbd5e1; }
     input, textarea {
       width: 100%;
       padding: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       border: 1px solid #334155;
       border-radius: 10px;
       background: #0f172a;
       color: #f1f5f9;
       font-size: 1rem;
-      outline: none;
     }
-    input:focus, textarea:focus { border-color: #3b82f6; }
     textarea { height: 110px; resize: vertical; }
     button {
       width: 100%;
@@ -60,24 +46,15 @@
       border-radius: 10px;
       font-size: 1.1rem;
       font-weight: 600;
-      cursor: pointer;
     }
-    button:active { background: #2563eb; }
     .warning {
-      margin-top: 22px;
-      padding: 14px;
+      margin-top: 20px;
+      padding: 12px;
       background: #451a03;
       border: 1px solid #92400e;
       border-radius: 10px;
       font-size: 0.85rem;
       color: #fbbf24;
-      line-height: 1.4;
-    }
-    .hint {
-      font-size: 0.8rem;
-      color: #64748b;
-      margin-top: -12px;
-      margin-bottom: 18px;
     }
     .required { color: #f87171; }
   </style>
@@ -86,66 +63,60 @@
   <div class="container">
     <h1>Prank SMS</h1>
     <p class="subtitle">
-      You can enter a <strong>Name</strong> or a <strong>Phone Number</strong> (or both).<br>
-      Name is compulsory. A real phone number is still needed to send.
+      Name is compulsory.<br>
+      You must also enter a real phone number (the app cannot look up contacts by name).
     </p>
 
-    <!-- Name (compulsory) -->
     <label for="name">Contact Name <span class="required">*</span></label>
-    <input type="text" id="name" placeholder="e.g. John, Sarah, Mike..." required>
-    <p class="hint">This field is required.</p>
+    <input type="text" id="name" placeholder="e.g. John" required>
 
-    <!-- Number (optional if name is given, but needed to actually send) -->
-    <label for="number">Phone Number</label>
-    <input type="tel" id="number" placeholder="+1234567890" inputmode="tel">
-    <p class="hint">Enter number if you have it. Name alone cannot send SMS.</p>
+    <label for="number">Phone Number <span class="required">*</span></label>
+    <input type="tel" id="number" placeholder="+2348012345678" inputmode="tel">
 
     <label for="message">Message <span class="required">*</span></label>
-    <textarea id="message" placeholder="Hey, your car is being towed..."></textarea>
+    <textarea id="message" placeholder="Type your prank message here..."></textarea>
 
     <button onclick="sendPrank()">Open Messages App</button>
 
     <div class="warning">
-      Only send to friends who agreed to receive prank texts.
-      Unsolicited messages can be treated as harassment.
+      Only use this with friends who agreed to receive prank texts.
     </div>
   </div>
 
   <script>
     function sendPrank() {
+      // Get the values the user typed
       const name = document.getElementById('name').value.trim();
-      let number = document.getElementById('number').value.trim().replace(/\s+/g, '');
+      let number = document.getElementById('number').value.trim();
       const message = document.getElementById('message').value.trim();
 
-      // Name is compulsory
+      // Validation
       if (!name) {
-        alert('Contact Name is required.');
+        alert('Please enter a Contact Name');
         return;
       }
-
-      // Message is compulsory
+      if (!number) {
+        alert('Please enter a Phone Number');
+        return;
+      }
       if (!message) {
-        alert('Please enter a message.');
+        alert('Please enter a Message');
         return;
       }
 
-      // Clean number
+      // Clean the number (remove spaces and unwanted characters)
       number = number.replace(/[^\d+]/g, '');
 
-      // If no number is given → cannot send
-      if (!number) {
-        alert('A phone number is still required to send the SMS.\n\nThe app cannot look up contacts by name.');
+      // Show what will be sent (for debugging)
+      const confirmMsg = `Name: ${name}\nNumber: \( {number}\n\nMessage:\n \){message}\n\nOpen Messages app now?`;
+      if (!confirm(confirmMsg)) {
         return;
       }
 
-      // Confirmation
-      const confirmText = `Send message to \( {name} ( \){number})?`;
-      if (!confirm(confirmText)) {
-        return;
-      }
-
-      // Open native Messages app
+      // Correct way to open SMS with pre-filled message
       const uri = `sms:\( {number}?body= \){encodeURIComponent(message)}`;
+      
+      // Open the Messages app
       window.location.href = uri;
     }
   </script>
